@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>오르리 QR 스튜디오</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green:#1a5c3a;
+  --green-mid:#2d8a5e;
+  --green-light:#3aaa6e;
+  --cream:#f8f7f2;
+  --dark:#0f1a14;
+  --gray:#888f88;
+  --border:#dde8e1;
+}
+body{
+  font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  background:var(--cream);
+  color:var(--dark);
+  min-height:100vh;
+}
+
+/* 헤더 */
+header{
+  background:linear-gradient(135deg,var(--green),var(--green-light));
+  padding:28px 24px 24px;
+  text-align:center;
+  color:#fff;
+}
+header .emoji{font-size:28px;display:block;margin-bottom:6px;}
+header h1{font-size:22px;font-weight:700;letter-spacing:-0.5px;}
+header p{font-size:13px;opacity:0.85;margin-top:4px;}
+
+/* 레이아웃 */
+.layout{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  max-width:900px;
+  margin:24px auto;
+  padding:0 16px;
+}
+@media(max-width:640px){.layout{grid-template-columns:1fr;}}
+
+/* 패널 */
+.panel{
+  background:#fff;
+  border-radius:16px;
+  padding:24px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.06);
+}
+.panel-left{border-radius:16px 0 0 16px; border-right:1px solid var(--border);}
+.panel-right{border-radius:0 16px 16px 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:32px;}
+@media(max-width:640px){
+  .panel-left{border-radius:16px 16px 0 0;border-right:none;border-bottom:1px solid var(--border);}
+  .panel-right{border-radius:0 0 16px 16px;}
+}
+
+/* 섹션 제목 */
+.section-title{
+  font-size:11px;font-weight:700;color:var(--green);
+  text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:10px;margin-top:20px;
+}
+.section-title:first-child{margin-top:0;}
+
+/* 콘텐츠 타입 탭 */
+.type-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-bottom:4px;
+}
+.type-btn{
+  padding:8px 4px;
+  font-size:11px;font-weight:600;
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  background:#fff;
+  color:var(--gray);
+  cursor:pointer;
+  transition:all 0.15s;
+  text-align:center;
+  line-height:1.4;
+}
+.type-btn .ico{display:block;font-size:16px;margin-bottom:2px;}
+.type-btn.active{
+  border-color:var(--green-light);
+  background:#f0faf5;
+  color:var(--green);
+}
+
+/* 입력 필드 */
+.field{margin-bottom:12px;}
+label.lbl{
+  display:block;font-size:11px;font-weight:600;
+  color:var(--gray);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.3px;
+}
+input[type=text],input[type=url],input[type=email],input[type=tel],textarea,select{
+  width:100%;padding:10px 12px;font-size:13px;
+  border:1.5px solid var(--border);border-radius:10px;
+  outline:none;transition:border-color 0.15s;
+  color:var(--dark);background:#fff;font-family:inherit;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--green-light);}
+textarea{resize:vertical;min-height:60px;}
+
+/* 컬러 행 */
+.color-row{display:flex;gap:12px;margin-bottom:12px;}
+.color-group{flex:1;}
+.color-group label{font-size:11px;font-weight:600;color:var(--gray);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.3px;}
+.color-pick{display:flex;align-items:center;gap:8px;}
+.color-pick input[type=color]{width:36px;height:36px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;padding:2px;background:#fff;}
+.color-pick span{font-size:12px;color:var(--gray);}
+
+/* 스타일 행 */
+.style-row{display:flex;gap:10px;margin-bottom:12px;}
+.style-row .field{flex:1;margin-bottom:0;}
+
+/* 로고 업로드 */
+.logo-upload{
+  display:flex;align-items:center;gap:8px;
+  border:1.5px dashed var(--border);border-radius:10px;
+  padding:10px 12px;cursor:pointer;transition:border-color 0.15s;
+}
+.logo-upload:hover{border-color:var(--green-light);}
+.logo-upload span{font-size:12px;color:var(--gray);}
+.logo-upload .logo-preview{width:32px;height:32px;border-radius:6px;object-fit:cover;display:none;}
+
+/* 생성 버튼 */
+.gen-btn{
+  width:100%;padding:13px;font-size:14px;font-weight:700;
+  border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--green),var(--green-light));
+  color:#fff;cursor:pointer;margin-top:16px;
+  transition:opacity 0.15s,transform 0.1s;
+  letter-spacing:-0.2px;
+}
+.gen-btn:hover{opacity:0.92;}
+.gen-btn:active{transform:scale(0.98);}
+
+/* 미리보기 영역 */
+.preview-label{
+  font-size:11px;font-weight:700;color:var(--green);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;
+}
+#qr-canvas{border-radius:10px;display:block;}
+.qr-placeholder{
+  width:200px;height:200px;
+  border:2px dashed var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gray);font-size:12px;text-align:center;line-height:1.6;
+}
+.qr-content-label{
+  font-size:11px;color:var(--gray);margin-top:12px;
+  word-break:break-all;text-align:center;max-width:200px;line-height:1.5;
+}
+
+/* 다운로드 버튼들 */
+.dl-row{display:flex;gap:8px;margin-top:14px;}
+.dl-btn{
+  flex:1;padding:9px 0;font-size:12px;font-weight:600;
+  border-radius:10px;cursor:pointer;
+  border:1.5px solid var(--border);background:#fff;color:var(--green);
+  transition:background 0.12s;
+}
+.dl-btn:hover{background:#f0faf5;}
+
+/* 에러 */
+.err{
+  display:none;margin-top:10px;padding:9px 12px;
+  background:#fff0f0;border:1px solid #fca5a5;
+  border-radius:8px;font-size:12px;color:#dc2626;
+}
+.err.show{display:block;}
+
+/* 숨김 */
+.hidden{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="emoji">🐢</span>
+  <h1>오르리 QR 스튜디오</h1>
+  <p>QR 하나로 내가 말하고 싶은 모든 것을 담다</p>
+</header>
+
+<div class="layout">
+
+<!-- 왼쪽 패널: 입력 -->
+<div class="panel panel-left">
+
+  <!-- 콘텐츠 타입 -->
+  <div class="section-title">무엇을 담을까요?</div>
+  <div class="type-grid">
+    <button class="type-btn active" onclick="setType('url')" id="t-url"><span class="ico">🔗</span>URL</button>
+    <button class="type-btn" onclick="setType('text')" id="t-text"><span class="ico">✍️</span>텍스트</button>
+    <button class="type-btn" onclick="setType('email')" id="t-email"><span class="ico">📧</span>이메일</button>
+    <button class="type-btn" onclick="setType('tel')" id="t-tel"><span class="ico">📞</span>전화</button>
+    <button class="type-btn" onclick="setType('vcard')" id="t-vcard"><span class="ico">👤</span>명함</button>
+    <button class="type-btn" onclick="setType('lecture')" id="t-lecture"><span class="ico">🎓</span>강의</button>
+    <button class="type-btn" onclick="setType('portfolio')" id="t-portfolio"><span class="ico">🎨</span>포트폴리오</button>
+    <button class="type-btn" onclick="setType('sns')" id="t-sns"><span class="ico">📱</span>SNS</button>
+    <button class="type-btn" onclick="setType('kakao')" id="t-kakao"><span class="ico">💬</span>카카오</button>
+    <button class="type-btn" onclick="setType('allinone')" id="t-allinone" style="grid-column:span 3;background:#f0faf5;border-color:#3aaa6e;color:#1a5c3a;"><span class="ico">🪪</span>올인원 명함 (모든 정보 한번에)</button>
+  </div>
+
+  <!-- 동적 입력 폼 -->
+  <div id="form-area" style="margin-top:16px;"></div>
+
+  <!-- 디자인 설정 -->
+  <div class="section-title" style="margin-top:20px;">디자인</div>
+
+  <div class="color-row">
+    <div class="color-group">
+      <label>점 색상</label>
+      <div class="color-pick">
+        <input type="color" id="dot-color" value="#1a5c3a" oninput="livePreview()"/>
+        <span id="dot-hex">#1a5c3a</span>
+      </div>
+    </div>
+    <div class="color-group">
+      <label>배경 색상</label>
+      <div class="color-pick">
+        <input type="color" id="bg-color" value="#ffffff" oninput="livePreview()"/>
+        <span id="bg-hex">#ffffff</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="style-row">
+    <div class="field">
+      <label class="lbl">점 스타일</label>
+      <select id="dot-style" onchange="livePreview()">
+        <option value="square">Square</option>
+        <option value="rounded" selected>Rounded</option>
+        <option value="dots">Dots</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="lbl">모서리 스타일</label>
+      <select id="corner-style" onchange="livePreview()">
+        <option value="square">Square</option>
+        <option value="rounded" selected>Rounded</option>
+        <option value="extra">Extra Rounded</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">로고 이미지 (중앙)</label>
+    <div class="logo-upload" onclick="document.getElementById('logo-input').click()">
+      <img id="logo-img" class="logo-preview" src="" alt="logo"/>
+      <span id="logo-text">📁 파일 선택 (PNG, JPG)</span>
+    </div>
+    <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="loadLogo(this)"/>
+  </div>
+
+  <div class="err" id="err-msg"></div>
+  <button class="gen-btn" onclick="generateQR()">🐢 QR 코드 만들기</button>
+
+</div>
+
+<!-- 오른쪽 패널: 미리보기 -->
+<div class="panel panel-right">
+  <div class="preview-label">실시간 미리보기</div>
+  <div id="preview-wrap">
+    <div class="qr-placeholder" id="placeholder">QR 코드가<br>여기 나타나요</div>
+    <canvas id="qr-canvas" style="display:none;"></canvas>
+  </div>
+  <div class="qr-content-label" id="content-label"></div>
+  <div class="dl-row" id="dl-row" style="display:none;">
+    <button class="dl-btn" onclick="downloadQR('png')">⬇ PNG</button>
+    <button class="dl-btn" onclick="copyQR()">📋 복사</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ── QR 순수 JS 구현 ── */
+var QRUtil={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:(1<<10)|(1<<8)|(1<<5)|(1<<4)|(1<<2)|(1<<1)|(1<<0),G18:(1<<12)|(1<<11)|(1<<10)|(1<<9)|(1<<8)|(1<<5)|(1<<2)|(1<<0),G15_MASK:(1<<14)|(1<<12)|(1<<10)|(1<<4)|(1<<1),getBCHTypeInfo:function(d){var a=d<<10;while(QRUtil.getBCHDigit(a)-QRUtil.getBCHDigit(QRUtil.G15)>=0){a^=(QRUtil.G15<<(QRUtil.getBCHDigit(a)-QRUtil.getBCHDigit(QRUtil.G15)));}return((d<<10)|a)^QRUtil.G15_MASK;},getBCHTypeNumber:function(d){var a=d<<12;while(QRUtil.getBCHDigit(a)-QRUtil.getBCHDigit(QRUtil.G18)>=0){a^=(QRUtil.G18<<(QRUtil.getBCHDigit(a)-QRUtil.getBCHDigit(QRUtil.G18)));}return(d<<12)|a;},getBCHDigit:function(d){var i=0;while(d!=0){i++;d>>>=1;}return i;},getPatternPosition:function(t){return QRUtil.PATTERN_POSITION_TABLE[t-1];},getMask:function(m,i,j){switch(m){case 0:return(i+j)%2==0;case 1:return i%2==0;case 2:return j%3==0;case 3:return(i+j)%3==0;case 4:return(Math.floor(i/2)+Math.floor(j/3))%2==0;case 5:return(i*j)%2+(i*j)%3==0;case 6:return((i*j)%2+(i*j)%3)%2==0;case 7:return((i*j)%3+(i+j)%2)%2==0;}throw new Error("bad mask:"+m);},getErrorCorrectPolynomial:function(n){var a=new QRPolynomial([1],0);for(var i=0;i<n;i++){a=a.multiply(new QRPolynomial([1,QRMath.gexp(i)],0));}return a;},getLengthInBits:function(m,t){if(1<=t&&t<10){switch(m){case 1:return 10;case 2:return 9;case 4:return 8;}}else if(t<27){switch(m){case 1:return 12;case 2:return 11;case 4:return 16;}}else{switch(m){case 1:return 14;case 2:return 13;case 4:return 16;}}throw new Error("type:"+m+"/"+t);},getLostPoint:function(q){var n=q.getModuleCount(),l=0,i,j;for(i=0;i<n;i++){for(j=0;j<n;j++){var s=0,d=q.isDark(i,j);for(var r=-1;r<=1;r++){if(i+r<0||n<=i+r)continue;for(var c=-1;c<=1;c++){if(j+c<0||n<=j+c)continue;if(r==0&&c==0)continue;if(d==q.isDark(i+r,j+c))s++;}}if(s>5)l+=(3+s-5);}}for(i=0;i<n-1;i++){for(j=0;j<n-1;j++){var cnt=0;if(q.isDark(i,j))cnt++;if(q.isDark(i+1,j))cnt++;if(q.isDark(i,j+1))cnt++;if(q.isDark(i+1,j+1))cnt++;if(cnt==0||cnt==4)l+=3;}}for(i=0;i<n;i++){for(j=0;j<n-6;j++){if(q.isDark(i,j)&&!q.isDark(i,j+1)&&q.isDark(i,j+2)&&q.isDark(i,j+3)&&q.isDark(i,j+4)&&!q.isDark(i,j+5)&&q.isDark(i,j+6))l+=40;}}for(j=0;j<n;j++){for(i=0;i<n-6;i++){if(q.isDark(i,j)&&!q.isDark(i+1,j)&&q.isDark(i+2,j)&&q.isDark(i+3,j)&&q.isDark(i+4,j)&&!q.isDark(i+5,j)&&q.isDark(i+6,j))l+=40;}}var dk=0;for(i=0;i<n;i++){for(j=0;j<n;j++){if(q.isDark(i,j))dk++;}}var rt=Math.abs(100*dk/n/n-50)/5;l+=rt*10;return l;}};
+var QRMath={glog:function(n){if(n<1)throw new Error("log("+n+")");return QRMath.LOG_TABLE[n];},gexp:function(n){while(n<0)n+=255;while(n>=256)n-=255;return QRMath.EXP_TABLE[n];},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)};
+(function(){for(var i=0;i<8;i++)QRMath.EXP_TABLE[i]=1<<i;for(var i=8;i<256;i++)QRMath.EXP_TABLE[i]=QRMath.EXP_TABLE[i-4]^QRMath.EXP_TABLE[i-5]^QRMath.EXP_TABLE[i-6]^QRMath.EXP_TABLE[i-8];for(var i=0;i<255;i++)QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]]=i;})();
+function QRPolynomial(n,s){this.num=new Array(n.length+s);for(var i=0;i<n.length;i++)this.num[i]=n[i];}
+QRPolynomial.prototype={get:function(i){return this.num[i];},getLength:function(){return this.num.length;},multiply:function(e){var n=new Array(this.getLength()+e.getLength()-1);for(var i=0;i<this.getLength();i++)for(var j=0;j<e.getLength();j++)n[i+j]^=QRMath.gexp(QRMath.glog(this.get(i))+QRMath.glog(e.get(j)));return new QRPolynomial(n,0);},mod:function(e){if(this.getLength()-e.getLength()<0)return this;var r=QRMath.glog(this.get(0))-QRMath.glog(e.get(0));var n=new Array(this.getLength());for(var i=0;i<this.getLength();i++)n[i]=this.get(i);for(var i=0;i<e.getLength();i++)n[i]^=QRMath.gexp(QRMath.glog(e.get(i))+r);return new QRPolynomial(n,0).mod(e);}};
+var QRRSBlock={RS_BLOCK_TABLE:[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],getRSBlocks:function(t,e){var b=QRRSBlock.getRsBlockTable(t,e);if(b==undefined)throw new Error("bad rs block");var l=b.length/3,r=[];for(var i=0;i<l;i++){var cnt=b[i*3+0],tl=b[i*3+1],dl=b[i*3+2];for(var j=0;j<cnt;j++)r.push(new QRRSBlock(tl,dl));}return r;},getRsBlockTable:function(t,e){switch(e){case 1:return QRRSBlock.RS_BLOCK_TABLE[(t-1)*4+0];case 0:return QRRSBlock.RS_BLOCK_TABLE[(t-1)*4+1];case 3:return QRRSBlock.RS_BLOCK_TABLE[(t-1)*4+2];case 2:return QRRSBlock.RS_BLOCK_TABLE[(t-1)*4+3];}}};
+function QRRSBlock(tl,dl){this.totalCount=tl;this.dataCount=dl;}
+function QRBitBuffer(){this.buffer=[];this.length=0;}
+QRBitBuffer.prototype={get:function(i){return((this.buffer[Math.floor(i/8)]>>>(7-i%8))&1)==1;},put:function(n,l){for(var i=0;i<l;i++)this.putBit(((n>>>(l-i-1))&1)==1);},getLengthInBits:function(){return this.length;},putBit:function(b){var i=Math.floor(this.length/8);if(this.buffer.length<=i)this.buffer.push(0);if(b)this.buffer[i]|=(0x80>>>(this.length%8));this.length++;}};
+function QRCode(text,level){this.typeNumber=1;this.errorCorrectLevel=level||2;this.modules=null;this.moduleCount=0;this.dataCache=null;this.dataList=[];this.dataList.push({mode:4,data:text});this.makeImpl(false,this.getBestMaskPattern());}
+QRCode.prototype={isDark:function(r,c){if(r<0||this.moduleCount<=r||c<0||this.moduleCount<=c)throw new Error(r+","+c);return this.modules[r][c];},getModuleCount:function(){return this.moduleCount;},make:function(){this.makeImpl(false,this.getBestMaskPattern());},makeImpl:function(t,m){this.moduleCount=this.typeNumber*4+17;this.modules=new Array(this.moduleCount);for(var r=0;r<this.moduleCount;r++){this.modules[r]=new Array(this.moduleCount);for(var c=0;c<this.moduleCount;c++)this.modules[r][c]=null;}this.setupPositionProbePattern(0,0);this.setupPositionProbePattern(this.moduleCount-7,0);this.setupPositionProbePattern(0,this.moduleCount-7);this.setupPositionAdjustPattern();this.setupTimingPattern();this.setupTypeInfo(t,m);if(this.typeNumber>=7)this.setupTypeNumber(t);if(this.dataCache==null)this.dataCache=QRCode.createData(this.typeNumber,this.errorCorrectLevel,this.dataList);this.mapData(this.dataCache,m);},setupPositionProbePattern:function(r,c){for(var i=-1;i<=7;i++){if(r+i<=-1||this.moduleCount<=r+i)continue;for(var j=-1;j<=7;j++){if(c+j<=-1||this.moduleCount<=c+j)continue;this.modules[r+i][c+j]=((0<=i&&i<=6&&(j==0||j==6))||(0<=j&&j<=6&&(i==0||i==6))||(2<=i&&i<=4&&2<=j&&j<=4));}}},getBestMaskPattern:function(){var mp=0,ml=0;for(var p=0;p<8;p++){this.makeImpl(true,p);var l=QRUtil.getLostPoint(this);if(p==0||ml>l){ml=l;mp=p;}}return mp;},setupTimingPattern:function(){for(var r=8;r<this.moduleCount-8;r++){if(this.modules[r][6]!=null)continue;this.modules[r][6]=(r%2==0);}for(var c=8;c<this.moduleCount-8;c++){if(this.modules[6][c]!=null)continue;this.modules[6][c]=(c%2==0);}},setupPositionAdjustPattern:function(){var pos=QRUtil.getPatternPosition(this.typeNumber);for(var i=0;i<pos.length;i++){for(var j=0;j<pos.length;j++){var r=pos[i],c=pos[j];if(this.modules[r][c]!=null)continue;for(var ri=-2;ri<=2;ri++){for(var ci=-2;ci<=2;ci++)this.modules[r+ri][c+ci]=(ri==-2||ri==2||ci==-2||ci==2||(ri==0&&ci==0));}};}},setupTypeNumber:function(t){var bits=QRUtil.getBCHTypeNumber(this.typeNumber);for(var i=0;i<18;i++){var m=(!t&&((bits>>i)&1)==1);this.modules[Math.floor(i/3)][i%3+this.moduleCount-8-3]=m;}for(var i=0;i<18;i++){var m=(!t&&((bits>>i)&1)==1);this.modules[i%3+this.moduleCount-8-3][Math.floor(i/3)]=m;}},setupTypeInfo:function(t,m){var data=(this.errorCorrectLevel<<3)|m,bits=QRUtil.getBCHTypeInfo(data);for(var i=0;i<15;i++){var md=(!t&&((bits>>i)&1)==1);if(i<6)this.modules[i][8]=md;else if(i<8)this.modules[i+1][8]=md;else this.modules[this.moduleCount-15+i][8]=md;}for(var i=0;i<15;i++){var md=(!t&&((bits>>i)&1)==1);if(i<8)this.modules[8][this.moduleCount-i-1]=md;else if(i<9)this.modules[8][15-i-1+1]=md;else this.modules[8][15-i-1]=md;}this.modules[this.moduleCount-8][8]=!t;},mapData:function(d,m){var inc=-1,row=this.moduleCount-1,bitIndex=7,byteIndex=0;for(var col=this.moduleCount-1;col>0;col-=2){if(col==6)col--;while(true){for(var c=0;c<2;c++){if(this.modules[row][col-c]==null){var dk=false;if(byteIndex<d.length)dk=((d[byteIndex]>>bitIndex)&1)==1;if(QRUtil.getMask(m,row,col-c))dk=!dk;this.modules[row][col-c]=dk;bitIndex--;if(bitIndex==-1){byteIndex++;bitIndex=7;}}}row+=inc;if(row<0||this.moduleCount<=row){row-=inc;inc=-inc;break;}}}},};
+QRCode.PAD0=0xEC;QRCode.PAD1=0x11;
+QRCode.createData=function(t,e,dl){var rsb=QRRSBlock.getRSBlocks(t,e),buf=new QRBitBuffer();for(var i=0;i<dl.length;i++){var d=dl[i];buf.put(d.mode,4);buf.put(d.data.length,QRUtil.getLengthInBits(d.mode,t));for(var j=0;j<d.data.length;j++){buf.put(d.data.charCodeAt(j),8);}}var ttd=0;for(var i=0;i<rsb.length;i++)ttd+=rsb[i].dataCount;if(buf.getLengthInBits()>ttd*8)throw new Error("code length overflow");if(buf.getLengthInBits()+4<=ttd*8)buf.put(0,4);while(buf.getLengthInBits()%8!=0)buf.putBit(false);while(true){if(buf.getLengthInBits()>=ttd*8)break;buf.put(QRCode.PAD0,8);if(buf.getLengthInBits()>=ttd*8)break;buf.put(QRCode.PAD1,8);}return QRCode.createBytes(buf,rsb);};
+QRCode.createBytes=function(buf,rsb){var offset=0,maxDcCount=0,maxEcCount=0,dcdata=new Array(rsb.length),ecdata=new Array(rsb.length);for(var r=0;r<rsb.length;r++){var dcCount=rsb[r].dataCount,ecCount=rsb[r].totalCount-dcCount;maxDcCount=Math.max(maxDcCount,dcCount);maxEcCount=Math.max(maxEcCount,ecCount);dcdata[r]=new Array(dcCount);for(var i=0;i<dcdata[r].length;i++)dcdata[r][i]=0xff&buf.buffer[i+offset];offset+=dcCount;var rsPoly=QRUtil.getErrorCorrectPolynomial(ecCount),rawPoly=new QRPolynomial(dcdata[r],rsPoly.getLength()-1),modPoly=rawPoly.mod(rsPoly);ecdata[r]=new Array(rsPoly.getLength()-1);for(var i=0;i<ecdata[r].length;i++){var mi=i+modPoly.getLength()-ecdata[r].length;ecdata[r][i]=(mi>=0)?modPoly.get(mi):0;}}var ttd=0;for(var i=0;i<rsb.length;i++)ttd+=rsb[i].totalCount;var data=new Array(ttd),idx=0;for(var i=0;i<maxDcCount;i++)for(var r=0;r<rsb.length;r++)if(i<dcdata[r].length)data[idx++]=dcdata[r][i];for(var i=0;i<maxEcCount;i++)for(var r=0;r<rsb.length;r++)if(i<ecdata[r].length)data[idx++]=ecdata[r][i];return data;};
+
+/* ── 앱 로직 ── */
+var currentType='url', logoDataURL=null;
+
+var FORMS={
+  url:'<div class="field"><label class="lbl">웹 주소</label><input id="f1" type="url" placeholder="https://example.com" oninput="livePreview()"/></div>',
+  text:'<div class="field"><label class="lbl">텍스트 / 문장</label><textarea id="f1" placeholder="오르리의 한마디..." rows="4" oninput="livePreview()"></textarea></div>',
+  email:'<div class="field"><label class="lbl">이메일</label><input id="f1" type="email" placeholder="hello@example.com" oninput="livePreview()"/></div><div class="field"><label class="lbl">제목 (선택)</label><input id="f2" type="text" placeholder="이메일 제목" oninput="livePreview()"/></div><div class="field"><label class="lbl">본문 (선택)</label><textarea id="f3" rows="2" placeholder="본문 내용" oninput="livePreview()"></textarea></div>',
+  tel:'<div class="field"><label class="lbl">전화번호</label><input id="f1" type="tel" placeholder="010-0000-0000" oninput="livePreview()"/></div>',
+  vcard:'<div class="field"><label class="lbl">이름</label><input id="f1" type="text" placeholder="김오르리" oninput="livePreview()"/></div><div class="field"><label class="lbl">직함</label><input id="f2" type="text" placeholder="AI 콘텐츠 에듀케이터" oninput="livePreview()"/></div><div class="field"><label class="lbl">전화</label><input id="f3" type="tel" placeholder="010-0000-0000" oninput="livePreview()"/></div><div class="field"><label class="lbl">이메일</label><input id="f4" type="email" placeholder="hello@example.com" oninput="livePreview()"/></div><div class="field"><label class="lbl">웹사이트</label><input id="f5" type="url" placeholder="https://example.com" oninput="livePreview()"/></div>',
+  lecture:'<div class="field"><label class="lbl">강의명</label><input id="f1" type="text" placeholder="AI 동화 만들기 with Midjourney" oninput="livePreview()"/></div><div class="field"><label class="lbl">일시</label><input id="f2" type="text" placeholder="2026년 7월 5일 오후 2시" oninput="livePreview()"/></div><div class="field"><label class="lbl">장소 / 플랫폼</label><input id="f3" type="text" placeholder="Zoom / 강남 OO센터" oninput="livePreview()"/></div><div class="field"><label class="lbl">신청 링크</label><input id="f4" type="url" placeholder="https://..." oninput="livePreview()"/></div>',
+  portfolio:'<div class="field"><label class="lbl">포트폴리오 제목</label><input id="f1" type="text" placeholder="디지털 오르리 포트폴리오" oninput="livePreview()"/></div><div class="field"><label class="lbl">소개 한 줄</label><input id="f2" type="text" placeholder="AI 콘텐츠 · 동화 · 웹툰 · 시화" oninput="livePreview()"/></div><div class="field"><label class="lbl">포트폴리오 URL</label><input id="f3" type="url" placeholder="https://..." oninput="livePreview()"/></div>',
+  sns:'<div class="field"><label class="lbl">플랫폼</label><select id="f1" onchange="livePreview()"><option>Instagram</option><option>YouTube</option><option>Blog</option><option>LinkedIn</option></select></div><div class="field"><label class="lbl">프로필 URL</label><input id="f2" type="url" placeholder="https://instagram.com/orli..." oninput="livePreview()"/></div>',
+  kakao:'<div class="field"><label class="lbl">카카오톡 오픈채팅 URL</label><input id="f1" type="url" placeholder="https://open.kakao.com/o/..." oninput="livePreview()"/></div><div class="field"><label class="lbl">채팅방 이름 (선택)</label><input id="f2" type="text" placeholder="오르리 AI 스터디방" oninput="livePreview()"/></div>',
+  allinone:'<div class="field"><label class="lbl">이름</label><input id="f1" type="text" placeholder="김오르리" oninput="livePreview()"/></div><div class="field"><label class="lbl">직함</label><input id="f2" type="text" placeholder="AI 콘텐츠 에듀케이터 · 디지털 거북이" oninput="livePreview()"/></div><div class="field"><label class="lbl">한 줄 소개</label><input id="f3" type="text" placeholder="천천히, 하지만 확실하게 🐢" oninput="livePreview()"/></div><div class="field"><label class="lbl">전화</label><input id="f4" type="tel" placeholder="010-0000-0000" oninput="livePreview()"/></div><div class="field"><label class="lbl">이메일</label><input id="f5" type="email" placeholder="hello@example.com" oninput="livePreview()"/></div><div class="field"><label class="lbl">웹사이트</label><input id="f6" type="url" placeholder="https://example.com" oninput="livePreview()"/></div><div class="field"><label class="lbl">인스타그램</label><input id="f7" type="url" placeholder="https://instagram.com/orli..." oninput="livePreview()"/></div><div class="field"><label class="lbl">유튜브</label><input id="f8" type="url" placeholder="https://youtube.com/@..." oninput="livePreview()"/></div><div class="field"><label class="lbl">카카오 오픈채팅</label><input id="f9" type="url" placeholder="https://open.kakao.com/o/..." oninput="livePreview()"/></div>'
+};
+
+function setType(t){
+  currentType=t;
+  document.querySelectorAll('.type-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('t-'+t).classList.add('active');
+  document.getElementById('form-area').innerHTML=FORMS[t];
+}
+
+function buildContent(){
+  var f=function(id){var el=document.getElementById(id);return el?el.value.trim():'';};
+  switch(currentType){
+    case 'url': return f('f1');
+    case 'text': return f('f1');
+    case 'email':
+      var m='mailto:'+f('f1');var p=[];
+      if(f('f2'))p.push('subject='+encodeURIComponent(f('f2')));
+      if(f('f3'))p.push('body='+encodeURIComponent(f('f3')));
+      if(p.length)m+='?'+p.join('&');
+      return f('f1')?m:'';
+    case 'tel': return f('f1')?'tel:'+f('f1').replace(/[^0-9+]/g,''):'';
+    case 'vcard':
+      if(!f('f1'))return '';
+      return 'BEGIN:VCARD\nVERSION:3.0\nFN:'+f('f1')+'\nTITLE:'+f('f2')+'\nTEL:'+f('f3')+'\nEMAIL:'+f('f4')+'\nURL:'+f('f5')+'\nEND:VCARD';
+    case 'lecture':
+      return '📚 '+f('f1')+'\n📅 '+f('f2')+'\n📍 '+f('f3')+(f('f4')?'\n🔗 '+f('f4'):'');
+    case 'portfolio':
+      return '🎨 '+f('f1')+'\n'+f('f2')+(f('f3')?'\n'+f('f3'):'');
+    case 'sns': return f('f2')||f('f1');
+    case 'kakao':
+      return f('f1')+(f('f2')?'\n💬 '+f('f2'):'');
+    case 'allinone':
+      if(!f('f1'))return '';
+      var vc='BEGIN:VCARD\nVERSION:3.0\n';
+      vc+='FN:'+f('f1')+'\n';
+      vc+='TITLE:'+f('f2')+'\n';
+      vc+='NOTE:'+f('f3')+'\n';
+      vc+='TEL:'+f('f4')+'\n';
+      vc+='EMAIL:'+f('f5')+'\n';
+      vc+='URL:'+f('f6')+'\n';
+      if(f('f7'))vc+='X-SOCIALPROFILE;type=instagram:'+f('f7')+'\n';
+      if(f('f8'))vc+='X-SOCIALPROFILE;type=youtube:'+f('f8')+'\n';
+      if(f('f9'))vc+='X-SOCIALPROFILE;type=kakao:'+f('f9')+'\n';
+      vc+='END:VCARD';
+      return vc;
+  }
+  return '';
+}
+
+function getTypeNum(len){
+  if(len<=17)return 1;if(len<=32)return 2;if(len<=53)return 3;
+  if(len<=78)return 4;if(len<=106)return 5;if(len<=134)return 6;
+  if(len<=154)return 7;if(len<=192)return 8;if(len<=230)return 9;
+  if(len<=271)return 10;return 15;
+}
+
+function drawQR(content){
+  var canvas=document.getElementById('qr-canvas');
+  var dotColor=document.getElementById('dot-color').value;
+  var bgColor=document.getElementById('bg-color').value;
+  var dotStyle=document.getElementById('dot-style').value;
+  var cornerStyle=document.getElementById('corner-style').value;
+  var size=220, margin=12;
+
+  document.getElementById('dot-hex').textContent=dotColor;
+  document.getElementById('bg-hex').textContent=bgColor;
+
+  try{
+    var qr=new QRCode(content,2);
+    qr.typeNumber=getTypeNum(content.length);
+    qr.makeImpl(false,qr.getBestMaskPattern());
+    var mc=qr.getModuleCount();
+    var cell=Math.floor((size-margin*2)/mc);
+    var total=cell*mc+margin*2;
+    canvas.width=total; canvas.height=total;
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle=bgColor;
+    ctx.fillRect(0,0,total,total);
+
+    for(var r=0;r<mc;r++){
+      for(var c=0;c<mc;c++){
+        if(!qr.isDark(r,c))continue;
+        var x=margin+c*cell, y=margin+r*cell;
+        ctx.fillStyle=dotColor;
+
+        // 모서리 패턴 감지 (finder pattern)
+        var isFinder=(r<7&&c<7)||(r<7&&c>=mc-7)||(r>=mc-7&&c<7);
+
+        if(isFinder){
+          var rad=cornerStyle==='extra'?cell*0.45:cornerStyle==='rounded'?cell*0.25:0;
+          roundRect(ctx,x,y,cell,cell,rad);
+        } else {
+          if(dotStyle==='dots'){
+            ctx.beginPath();
+            ctx.arc(x+cell/2,y+cell/2,cell*0.4,0,Math.PI*2);
+            ctx.fill();
+          } else if(dotStyle==='rounded'){
+            roundRect(ctx,x+0.5,y+0.5,cell-1,cell-1,cell*0.3);
+          } else {
+            ctx.fillRect(x,y,cell,cell);
+          }
+        }
+      }
+    }
+
+    // 로고 삽입
+    if(logoDataURL){
+      var logoSize=total*0.2;
+      var lx=(total-logoSize)/2, ly=(total-logoSize)/2;
+      var img=new Image();
+      img.onload=function(){
+        ctx.fillStyle=bgColor;
+        ctx.fillRect(lx-3,ly-3,logoSize+6,logoSize+6);
+        ctx.drawImage(img,lx,ly,logoSize,logoSize);
+      };
+      img.src=logoDataURL;
+    }
+
+    document.getElementById('placeholder').style.display='none';
+    canvas.style.display='block';
+    document.getElementById('dl-row').style.display='flex';
+    document.getElementById('content-label').textContent=content.length>50?content.slice(0,50)+'…':content;
+    return true;
+  }catch(e){return false;}
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function livePreview(){
+  var content=buildContent();
+  if(content&&content.length>1)drawQR(content);
+}
+
+function generateQR(){
+  var err=document.getElementById('err-msg');
+  err.classList.remove('show');
+  var content=buildContent();
+  if(!content){err.textContent='내용을 입력해 주세요.';err.classList.add('show');return;}
+  if(!drawQR(content)){err.textContent='QR 생성 오류. 내용을 확인해 주세요.';err.classList.add('show');}
+}
+
+function loadLogo(input){
+  if(!input.files||!input.files[0])return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    logoDataURL=e.target.result;
+    document.getElementById('logo-img').src=logoDataURL;
+    document.getElementById('logo-img').style.display='block';
+    document.getElementById('logo-text').textContent='로고 선택됨 ✓';
+    livePreview();
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function downloadQR(){
+  var canvas=document.getElementById('qr-canvas');
+  var a=document.createElement('a');
+  a.download='orli-qr.png';
+  a.href=canvas.toDataURL('image/png');
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function copyQR(){
+  var canvas=document.getElementById('qr-canvas');
+  canvas.toBlob(function(blob){
+    try{navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);}
+    catch(e){alert('복사 실패');}
+  });
+}
+
+// 초기 폼 설정
+setType('url');
+</script>
+</body>
+</html>
